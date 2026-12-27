@@ -16,7 +16,10 @@ pre { background: var(--code); padding: 14px 18px; border-radius: 8px; overflow-
 /* top bar */
 .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 24px; background: #fff;
   box-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15); }
-.brand { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 24px; font-weight: 600; letter-spacing: -.5px; }
+/* the wordmark: Playwrite IT Moderna (SIL OFL 1.1, assets/PlaywriteITModerna-OFL.txt), the closest open font to vanilla's banner,
+   cut down to the letters of "scoop" */
+@font-face { font-family: "scoop-logo"; src: url("scoop-logo.woff2") format("woff2"); font-weight: 400; font-display: block; }
+.brand { display: flex; align-items: center; gap: 6px; color: #6b6b6b; font-family: "scoop-logo", cursive; font-size: 28px; font-weight: 400; line-height: 1; -webkit-text-stroke: .6px #6b6b6b; }
 .brand:hover { text-decoration: none; }
 .brand img { width: 34px; height: 34px; }
 .search { position: relative; flex: 1; max-width: 520px; }
@@ -86,7 +89,7 @@ pre { background: var(--code); padding: 14px 18px; border-radius: 8px; overflow-
 .side h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 28px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 .side h3:first-child { margin-top: 0; }
 .tabsnav a, .plinks a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--ink); font-size: 15px; }
-.tabsnav a.on { background: var(--cream); color: var(--accent); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent-strong); }
+.tabsnav a.on { background: var(--cream); color: var(--accent); font-weight: 600; }
 .tabsnav a:hover, .plinks a:hover { background: var(--soft); text-decoration: none; }
 .tabsnav .n { color: var(--muted); font-weight: 400; font-size: 13px; }
 .side .note { margin: 0 0 6px; font-size: 13px; }

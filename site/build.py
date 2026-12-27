@@ -187,6 +187,8 @@ def build(data, out):
     metas = []
     pk = os.path.join(data, "packages")
     for pub in sorted(os.listdir(pk)) if os.path.isdir(pk) else []:
+        if not os.path.isdir(os.path.join(pk, pub)):           # packages/.keep
+            continue
         for f in sorted(os.listdir(os.path.join(pk, pub))):
             if f.endswith(".json"):
                 with open(os.path.join(pk, pub, f)) as fh:
