@@ -16,10 +16,9 @@ pre { background: var(--code); padding: 14px 18px; border-radius: 8px; overflow-
 /* top bar */
 .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 24px; background: #fff;
   box-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15); }
-/* the wordmark: Playwrite IT Moderna (SIL OFL 1.1, assets/PlaywriteITModerna-OFL.txt), the closest open font to vanilla's banner,
-   cut down to the letters of "scoop" */
+/* the wordmark: Borel, the font of vanilla's banner (SIL OFL 1.1, assets/Borel-OFL.txt), cut down to the letters of "scoop" */
 @font-face { font-family: "scoop-logo"; src: url("scoop-logo.woff2") format("woff2"); font-weight: 400; font-display: block; }
-.brand { display: flex; align-items: center; gap: 6px; color: #6b6b6b; font-family: "scoop-logo", cursive; font-size: 28px; font-weight: 400; line-height: 1; -webkit-text-stroke: .6px #6b6b6b; }
+.brand { display: flex; align-items: center; gap: 6px; color: #6b6b6b; font-family: "scoop-logo", cursive; font-size: 30px; font-weight: 400; line-height: 1; padding-top: 10px; }
 .brand:hover { text-decoration: none; }
 .brand img { width: 34px; height: 34px; }
 .search { position: relative; flex: 1; max-width: 520px; }
