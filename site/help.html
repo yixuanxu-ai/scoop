@@ -1,0 +1,113 @@
+<div class="doc-page">
+<h1 class="pt">Help</h1>
+<p class="lead">scoop is vanilla's package manager for <b>blocks</b>: reusable layers, such as a convolution block or a residual stage,
+that you build models from. It comes with vanilla (<code>pip install pyvanilla</code>). It shares layers, not trained models.</p>
+<nav class="toc"><a href="#pull">Pull a package</a><a href="#use">Use its blocks</a><a href="#make">Make a package</a><a href="#yml">scoop.yml</a>
+<a href="#build">Build</a><a href="#upload">Upload</a><a href="#rules">What a block may use</a><a href="#safety">How safe is a package?</a><a href="#how">How the registry works</a></nav>
+
+<h2 id="pull">Pull a package</h2>
+<pre><code>scoop pull yixuanxu-ai/conv-blocks@0.1.0     # one version
+scoop pull yixuanxu-ai/conv-blocks           # the latest release
+scoop list                                   # what you have
+scoop remove yixuanxu-ai/conv-blocks</code></pre>
+<p>Packages are named <code>publisher/package</code>; the publisher is the GitHub account that uploaded it. A pull downloads the
+<code>.sop</code> file, checks its SHA-256 against the registry, checks the code again, and installs it for your user.</p>
+
+<h2 id="use">Use its blocks</h2>
+<pre><code>import vanilla.nn as nn
+import vanilla.scoop as scoop
+
+
+class Detector(nn.Model):
+    def __init__(self):
+        super().__init__(name="shapes", input=[3, 128, 128])
+        self.stem = scoop.ConvBlock(3, 16, stride=2)
+        self.body = scoop.ConvBlock(16, 32, stride=2)
+        self.head = nn.DetectionHead(in_ch=32)
+
+    def forward(self, x):
+        return self.head(self.body(self.stem(x)))</code></pre>
+<p><code>scoop.ConvBlock</code> is found in the packages you pulled. If two have a block with that name, say which:
+<code>scoop.get("yixuanxu-ai/conv-blocks").ConvBlock</code>. A saved model (<code>.vn</code>) holds its layers, so it loads
+without the package.</p>
+
+<h2 id="make">Make a package</h2>
+<pre><code>scoop init conv-blocks        # scoop.yml, blocks.py and README.md, to edit</code></pre>
+<p>A package is one or more blocks: classes that subclass <code>scoop.nn.Block</code>. <code>scoop.nn</code> is
+<code>vanilla.nn</code> without <code>Model</code>.</p>
+<pre><code>import vanilla.scoop as scoop
+
+
+class ConvBlock(scoop.nn.Block):
+    """A 3x3 convolution, batch normalisation and SiLU."""
+
+    def __init__(self, in_ch, out_ch, stride=1):
+        super().__init__()
+        self.conv = scoop.nn.Conv2D(in_ch, out_ch, kernel_size=3, stride=stride, bias=False)
+        self.bn = scoop.nn.BatchNorm(out_ch)
+        self.act = scoop.nn.SiLU()
+
+    def forward(self, x):
+        return self.act(self.bn(self.conv(x)))
+
+
+class Residual(scoop.nn.Block):
+    """Two ConvBlocks with the input added back."""
+
+    def __init__(self, ch):
+        super().__init__()
+        self.a = ConvBlock(ch, ch)
+        self.b = ConvBlock(ch, ch)
+
+    def forward(self, x):
+        return x + self.b(self.a(x))</code></pre>
+<p>Every public block class in the sources is exported. The docstring and the options of <code>__init__</code> are shown on the package's page.</p>
+
+<h2 id="yml">scoop.yml</h2>
+<pre><code>name: conv-blocks                  # lower case, digits and dashes
+version: 0.1.0                     # MAJOR.MINOR.PATCH, or 0.2.0b1 for a pre-release ("ver:" works too)
+description: Convolution blocks for small detectors.
+author: Your Name
+source: blocks.py                  # or a list: [blocks.py, more.py]
+license: MIT
+repo: https://github.com/you/conv-blocks
+whitepaper: https://arxiv.org/abs/1234.56789
+homepage: https://example.com
+keywords: [conv, residual]
+readme: README.md                  # the default; shown on the package's page
+vanilla: ">=0.3"                   # the vanilla it needs</code></pre>
+<p><b>Required:</b> name, version, description, author, source. Links must be <code>https://</code>.</p>
+
+<h2 id="build">Build</h2>
+<pre><code>scoop build</code></pre>
+<p>Checks <code>scoop.yml</code> and the code, imports the blocks to make sure they are real blocks, and writes:</p>
+<ul><li><code>build/&lt;name&gt;-&lt;version&gt;/</code>: the files that go into the package, to look at;</li>
+<li><code>dist/&lt;name&gt;-&lt;version&gt;.sop</code>: the package. The same sources always give the same bytes.</li></ul>
+<p>Try it before uploading: <code>scoop pull dist/conv-blocks-0.1.0.sop</code> installs it as <code>local/conv-blocks</code>.</p>
+
+<h2 id="upload">Upload</h2>
+<pre><code>scoop upload dist/</code></pre>
+<p>Uploads need you to be <a href="login.html">logged in</a> (with your GitHub account) or an API key in <code>SCOOP_API_KEY</code>.
+The package is published as <code>&lt;your GitHub name&gt;/&lt;name&gt;@&lt;version&gt;</code>, usually within a minute. A published
+version never changes: to fix something, raise the version and upload again.</p>
+
+<h2 id="rules">What a block may use</h2>
+<p>A block's code may import <code>vanilla.scoop</code>, <code>vanilla.nn</code>, the package's own modules, and the pure standard modules
+<code>math</code>, <code>typing</code>, <code>functools</code>, <code>itertools</code>, <code>collections</code>, <code>dataclasses</code>,
+<code>enum</code>, <code>numbers</code> and <code>abc</code>. It may not use files, processes or the network, <code>eval</code>,
+<code>exec</code>, <code>open</code>, dynamic <code>getattr</code>, or Python's internals (<code>__globals__</code> and the like), and
+its top level holds only imports, classes, functions and constants. <code>scoop build</code> tells you the line if something is not allowed.</p>
+
+<h2 id="safety">How safe is a package?</h2>
+<p>Every package's code passes those rules three times: at <code>scoop build</code>, when the registry receives it, and at
+<code>scoop pull</code>. The rules are a filter, not a sandbox. Pull packages from publishers you trust, as with any package manager,
+and <a href="https://github.com/yixuanxu-ai/scoop/issues/new">report</a> anything suspicious.</p>
+
+<h2 id="how">How the registry works</h2>
+<p>The registry is this website plus the <a href="https://github.com/yixuanxu-ai/scoop">yixuanxu-ai/scoop</a> repository. Accounts are
+GitHub accounts. <code>scoop upload</code> puts the <code>.sop</code> in a private gist of yours and opens an issue that asks for it to be
+published. A workflow checks that the issue and the gist are both yours, that the file matches, and that the code passes the rules. It
+then stores the file in the repository's <code>registry</code> branch, answers on the issue, and rebuilds this site. scoop then deletes
+the gist. The data is public: <a href="api/index.json">api/index.json</a> lists every package, and <code>api/&lt;publisher&gt;/&lt;name&gt;.json</code>
+gives each one's versions and hashes.</p>
+</div>

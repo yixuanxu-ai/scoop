@@ -1,0 +1,11 @@
+# The registry's example package: the blocks most small detectors are built from.
+name: conv-blocks
+version: 0.1.0
+description: ConvBlock, Bottleneck, CSPBlock and SPPF, the building blocks of small YOLO-style detectors.
+author: Yixuan Xu
+source: blocks.py
+license: AGPL-3.0-or-later
+repo: https://github.com/yixuanxu-ai/scoop/tree/main/examples/conv-blocks
+whitepaper: https://arxiv.org/abs/1911.11929
+keywords: [conv, csp, sppf, detection]
+vanilla: ">=0.3"

@@ -1,0 +1,37 @@
+# The registry's website, from main's site/ and the registry branch's packages: https://yixuanxu-ai.github.io/scoop/
+name: site
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "registry/sop.py", ".github/workflows/site.yml"]
+  workflow_dispatch:          # after every publish
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: registry, path: _data }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q markdown nh3
+      - run: python site/build.py --data _data --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,26 @@
+# Publishes an upload: `scoop upload` opens an issue titled "publish <user>/<package>@<version>".
+# All checks are in registry/publish.py. Nothing from the issue is put into a shell command, and a package's code is never run.
+name: publish
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write     # the registry branch
+  issues: write       # the answer
+  actions: write      # rebuild the site
+jobs:
+  publish:
+    if: startsWith(github.event.issue.title, 'publish ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { ref: registry, path: data, fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python registry/publish.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SCOOP_DATA: data
