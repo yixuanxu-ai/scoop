@@ -42,21 +42,32 @@ class GitHub:
     def __init__(self, token, repo, api="https://api.github.com"):
         self.token, self.repo, self.api = token, repo, api
 
-    def call(self, method, path, body=None, raw=False):
-        req = urllib.request.Request(self.api + path, method=method, data=None if body is None else json.dumps(body).encode(), headers={
-            "Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json", "User-Agent": "scoop-registry",
-            "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            data = r.read(sop.MAX_SOP * 2 + 65536)
-        return data if raw else (json.loads(data) if data else None)
+    def call(self, method, path, body=None, token=True):
+        headers = {"Accept": "application/vnd.github+json", "User-Agent": "scoop-registry", "X-GitHub-Api-Version": "2022-11-28",
+                   "Content-Type": "application/json"}
+        if token:
+            headers["Authorization"] = f"Bearer {self.token}"
+        req = urllib.request.Request(self.api + path, method=method, data=None if body is None else json.dumps(body).encode(), headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read(sop.MAX_SOP * 2 + 65536)
+        except urllib.error.HTTPError as e:
+            e.msg = f"{e.msg} ({method} {path})"
+            raise
+        return json.loads(data) if data else None
 
     def gist(self, gid):
-        try:
-            return self.call("GET", f"/gists/{gid}")
-        except urllib.error.HTTPError as e:
-            if e.code == 404:
-                raise Refused("the upload's gist does not exist.", "it was deleted before the registry read it.", "run scoop upload again.") from None
-            raise
+        """Actions' token cannot read gists, so this asks without one: GitHub serves a secret gist to anyone who has its id,
+        and says who owns it. Unauthenticated calls have a small hourly limit, hence the retries."""
+        for attempt in range(4):
+            try:
+                return self.call("GET", f"/gists/{gid}", token=False)
+            except urllib.error.HTTPError as e:
+                if e.code == 404:
+                    raise Refused("the upload's gist does not exist.", "it was deleted before the registry read it.", "run scoop upload again.") from None
+                if e.code not in (403, 429) or attempt == 3:
+                    raise
+                time.sleep(20 * (attempt + 1))
 
     def raw(self, url):
         if not re.fullmatch(r"https://gist\.githubusercontent\.com/[\w./-]+", url):
