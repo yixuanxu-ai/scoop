@@ -17,7 +17,7 @@ pre { margin: 1.5rem 0; padding: 1.25rem; border-radius: 12px; background: var(-
 /* top bar */
 .top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 2rem; height: 4rem; padding: 0 2rem; background: #fff; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 0.4rem; color: #6b6b6b; font-family: "scoop-logo", cursive; font-size: 30px; line-height: 1; padding-top: 10px; text-decoration: none; }
-.brand img { width: 30px; height: 30px; margin-top: -10px; }
+.brand img { width: auto; height: 30px; margin-top: -10px; }
 .search { position: relative; flex: 1; max-width: 30rem; }
 .search svg { position: absolute; left: 0.9rem; top: 0.65rem; width: 1.2rem; fill: var(--faint); }
 .search input { width: 100%; height: 2.5rem; padding: 0 1rem 0 2.6rem; border: 1px solid transparent; border-radius: 12px; background: var(--soft); font: inherit; font-size: 0.95rem; color: inherit; }
