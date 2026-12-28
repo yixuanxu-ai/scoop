@@ -1,7 +1,7 @@
 """Build the registry's website: python site/build.py --data <registry checkout> --out _site
 
 Pages follow pypi.org's layout (a package page with a pull command, a sidebar of links and details, the README, the blocks, the release
-history and the files); the look follows vanilla's site. Everything is static: search runs in the browser on api/index.json.
+history and the files); the look follows https://yixuan.bot.nu/ (Archivo, flat grey surfaces, no shadows). Everything is static: search runs in the browser on api/index.json.
 Untrusted text (everything a package brings) is escaped; READMEs are rendered with markdown and cleaned with nh3.
 """
 
@@ -52,6 +52,7 @@ def page(title, body, root, desc="", wide_band=""):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc or 'scoop: blocks for vanilla. Find, pull and share layers.')}">
 <link rel="icon" href="{root}assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="{root}assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}assets/style.css">
 </head>
 <body>
@@ -78,7 +79,7 @@ def page(title, body, root, desc="", wide_band=""):
     <div><h4>vanilla</h4><a href="{VANILLA}">Website</a><a href="{VANILLA}quickstart.html">Quickstart</a><a href="{VANILLA}models.html">Writing blocks</a></div>
     <div><h4>Registry</h4><a href="{REPO}">Source</a><a href="{REPO}/issues">Report a package</a><a href="{root}api/index.json">index.json</a></div>
   </div>
-  <p class="fine"><img src="{root}assets/vanilla-banner.png" alt="vanilla" height="22"> scoop is vanilla's package manager. AGPL-3.0-or-later.</p>
+  <p class="fine"><img src="{root}assets/vanilla-banner.png" alt="vanilla" height="22"> scoop is vanilla's package manager. AGPL-3.0-or-later. Set in <a href="{root}assets/Archivo-OFL.txt">Archivo</a> (SIL OFL 1.1).</p>
 </footer>
 <script src="{root}assets/site.js"></script>
 </body>
