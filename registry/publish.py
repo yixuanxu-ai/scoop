@@ -1,4 +1,7 @@
-"""Publish one upload. Run by .github/workflows/publish.yml when an issue is opened.
+"""The package storage the registry server uses (record, MEDIA_FILE), and how uploads were published from GitHub issues before the
+registry had its own server (https://blocks.yixuan.bot.nu/, server/app.py); that part is no longer run.
+
+It was run by .github/workflows/publish.yml when an issue was opened.
 
 `blocks upload` stores the .blk in a secret gist of the uploader and opens an issue titled `publish <user>/<package>@<version>` whose body
 holds a JSON request. This checks, in order:

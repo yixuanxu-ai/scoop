@@ -29,10 +29,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "registry"))
 import blk  # noqa: E402
 
-SITE = "https://yixuanxu-ai.github.io/blocks/"
+SITE = "https://blocks.yixuan.bot.nu/"
 REPO = "https://github.com/yixuanxu-ai/blocks"
 VANILLA = "https://yixuanxu-ai.github.io/vanilla/"
-KEY_URL = "https://github.com/settings/tokens/new?scopes=gist,public_repo&amp;description=blocks"
+KEY_URL = "/account.html#keys"
 DAILY = 4                       # blocks of the day
 SHELF = 6                       # packages per list on the discover page
 e = html.escape
@@ -122,6 +122,8 @@ def profile(login, token):
 
 def avatar(p, size):
     a = p["avatar"]
+    if a.startswith("/"):                                  # the registry's own pictures (or its letter avatars)
+        return a
     return a + ("&" if "?" in a else "?") + f"s={size * 2}" if "avatars.githubusercontent.com" in a else a + f"?size={size * 2}"
 
 
@@ -207,7 +209,7 @@ def page(title, body, root, desc="", wide_band=""):
     <a href="{root}">Discover</a>
     <a href="{root}help.html">Help</a>
     <a href="{VANILLA}">vanilla</a>
-    <a href="{root}login.html" class="login">Log in</a>
+    <a href="{root}login.html" class="login" id="me">Log in</a>
   </nav>
 </header>
 {wide_band}
@@ -217,9 +219,9 @@ def page(title, body, root, desc="", wide_band=""):
 <footer class="foot">
   <div class="cols">
     <div><h4>Using blocks</h4><a href="{root}help.html#pull">Pull a package</a><a href="{root}help.html#make">Make a package</a><a href="{root}help.html#upload">Upload</a><a href="{root}help.html#update">Update a package</a><a href="{root}help.html#rules">What a block may use</a></div>
-    <div><h4>Account</h4><a href="{root}login.html">Log in</a><a href="{root}login.html#key">API keys</a><a href="{root}help.html#orgs">Organizations</a><a href="{root}help.html#rate">Ratings</a></div>
+    <div><h4>Account</h4><a href="{root}signup.html">Sign up</a><a href="{root}login.html">Log in</a><a href="{root}account.html">Your account and API keys</a><a href="{root}help.html#orgs">Organizations</a></div>
     <div><h4>vanilla</h4><a href="{VANILLA}">Website</a><a href="{VANILLA}quickstart.html">Quickstart</a><a href="{VANILLA}models.html">Writing blocks</a></div>
-    <div><h4>Registry</h4><a href="{REPO}">Source</a><a href="{REPO}/issues">Report a package</a><a href="{root}api/index.json">index.json</a></div>
+    <div><h4>Registry</h4><a href="{REPO}">Source</a><a href="{REPO}/issues">Report a package</a><a href="{root}api/index.json">index.json</a><a href="{root}help.html#rate">Ratings</a></div>
   </div>
   <p class="fine"><img src="{root}assets/vanilla-banner.png" alt="vanilla" height="22"> blocks is vanilla's package manager. AGPL-3.0-or-later. Set in <a href="{root}assets/Archivo-OFL.txt">Archivo</a> (SIL OFL 1.1).</p>
 </footer>
@@ -255,7 +257,7 @@ def package_page(meta, ver, readme_html, root, row, prof, reviews, zfiles):
     org = ' <span class="tag">Organization</span>' if prof["type"] == "Organization" else ""
     by = f'<a class="by" href="{root}user/{e(pub)}/"><img src="{e(avatar(prof, 24))}" alt="" width="24" height="24" loading="lazy"> {e(who)}</a>{org}'
     if v.get("uploader"):
-        by += f' <span class="n">uploaded by <a href="https://github.com/{e(v["uploader"])}" rel="nofollow noopener">{e(v["uploader"])}</a></span>'
+        by += f' <span class="n">uploaded by <a href="{root}user/{e(v["uploader"])}/">{e(v["uploader"])}</a></span>'
     rating = (f'<a class="rating" href="#ratings">{stars(row["rating"], "stars big")} <b>{row["rating"]:.1f}</b> '
               f'<span class="n">({row["ratings"]} rating{"s" if row["ratings"] != 1 else ""})</span></a>' if row["ratings"]
               else '<a class="rating" href="#ratings"><span class="n">No ratings yet. Be the first.</span></a>')
@@ -307,7 +309,7 @@ layer = blocks.{use["signature"].split("(")[0]}(...)"""
       <ul class="flist">{inbox}</ul>
       <h3 class="sub">Details</h3>
       <dl>{"".join(f"<dt>{k}</dt><dd>{e(val)}</dd>" for k, val in details)}</dl>
-      <p class="note">The publisher is checked by the registry (the GitHub account or organization that uploaded it); the rest is what
+      <p class="note">The publisher is checked by the registry (the account or organization that published it); the rest is what
       the package says.</p>
       {'<h3 class="sub">Keywords</h3><p>' + kw + '</p>' if kw else ''}
     </aside>
@@ -319,12 +321,12 @@ layer = blocks.{use["signature"].split("(")[0]}(...)"""
     most = max(spread) or 1
     bars = "".join(f'<div class="bar"><span>{s}</span><span class="track"><span style="width:{n / most * 100:.0f}%"></span></span><span class="n">{n}</span></div>'
                    for s, n in zip(range(5, 0, -1), spread))
-    give = "".join(f'<a class="star-btn" href="{e(rate_url(pub, name, n))}" rel="noopener" title="{n} star{"s" if n != 1 else ""}" '
-                   f'aria-label="Rate it {n} star{"s" if n != 1 else ""}">★</a>' for n in range(1, 6))
+    give = "".join(f'<button type="button" class="star-btn" data-n="{n}" title="{n} star{"s" if n != 1 else ""}" '
+                   f'aria-label="Rate it {n} star{"s" if n != 1 else ""}"></button>' for n in range(1, 6))
     said = [r for r in reviews if r["review"]]
     said.sort(key=lambda r: r["at"], reverse=True)
-    rlist = "".join(f"""<article class="review"><header><img src="https://github.com/{e(r["login"])}.png?size=48" alt="" width="24" height="24" loading="lazy">
-  <a href="https://github.com/{e(r["login"])}" rel="nofollow noopener">{e(r["login"])}</a> {stars(r["stars"])} <span class="n">{date(r["at"])} · on {e(r["version"])}</span></header>
+    rlist = "".join(f"""<article class="review"><header><img src="{root}avatars/{e(r["login"])}" alt="" width="24" height="24" loading="lazy">
+  <a href="{root}user/{e(r["login"])}/">{e(r["login"])}</a> {stars(r["stars"])} <span class="n">{date(r["at"])} · on {e(r["version"])}</span></header>
   <p>{e(r["review"])}</p></article>""" for r in said[:50])
     ratings = f"""<section id="ratings">
   <h2>Ratings and reviews</h2>
@@ -337,10 +339,14 @@ layer = blocks.{use["signature"].split("(")[0]}(...)"""
     </div>
     <div class="rgive">
       <h3 class="sub">Rate it</h3>
-      <div class="give" data-hover>{give}</div>
-      <p class="note">A star opens a GitHub issue with your rating filled in; add a review under <code>review:</code> if you like, then
-      submit. One rating per GitHub account: rating again replaces yours, and <code>stars: 0</code> takes it back. Publishers do not
-      rate their own packages. From a terminal:</p>
+      <form id="rate-form" data-package="{e(pub)}/{e(name)}">
+        <div class="give">{give}</div>
+        <textarea name="review" maxlength="1000" rows="3" placeholder="A review (optional)" aria-label="Review"></textarea>
+        <div class="rate-row"><button class="btn" type="submit">Post rating</button><button class="btn ghost" type="button" id="rate-undo" hidden>Take mine back</button>
+        <span id="rate-msg" class="note" role="status"></span></div>
+      </form>
+      <p class="note">One rating per account: rating again replaces yours. Publishers do not rate their own packages. You need to
+      <a href="{root}login.html">log in</a>. From a terminal:</p>
       {copy_box(f'blocks rate {pub}/{name} 5 -m "Works well."')}
     </div>
   </div>
@@ -374,6 +380,115 @@ layer = blocks.{use["signature"].split("(")[0]}(...)"""
   {files}
 </section>"""
     return page(f"{name} {ver} · blocks", body, root, v["description"])
+
+
+# -- the discover, search and publisher pages ---------------------------------------------------------------------------------
+def lists_of(index, today):
+    """The discover page's lists, sorted."""
+    def recent(iso, days):
+        return datetime.datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ") >= datetime.datetime.strptime(today, "%Y-%m-%d") - datetime.timedelta(days=days)
+    return {
+        "top": sorted(index, key=lambda r: (-r["score"], -r["downloads"], r["id"])),
+        "trending": sorted(index, key=lambda r: (-r["week"], -r["score"], r["id"])),
+        "new": sorted(index, key=lambda r: (r["first"], r["id"]), reverse=True),
+        "rising": sorted([r for r in index if recent(r["first"], 60)], key=lambda r: (-(r["week"] - r["before"]), -r["week"], -r["score"], r["id"])),
+        "updated": sorted(index, key=lambda r: (r["updated"], r["id"]), reverse=True),
+    }
+
+
+def discover_page(index, lists, today, root):
+    n_blocks = sum(len(r["blocks"]) for r in index)
+    pubs = {r["publisher"] for r in index}
+    hero = f"""<section class="hero">
+  <div class="hero-in">
+    <h1>Blocks for vanilla</h1>
+    <p>Layers other people wrote, one command away: <code>blocks pull publisher/package</code>, then <code>blocks.ConvBlock(...)</code> in your model.</p>
+    <form class="big-search" action="{root}search.html" role="search">
+      <input name="q" type="search" placeholder="Search blocks and packages" aria-label="Search">
+      <button type="submit">Search</button>
+    </form>
+    <p class="stats-line"><b>{len(index):,}</b> packages · <b>{n_blocks:,}</b> blocks · <b>{len(pubs):,}</b> publishers ·
+      <a href="{root}help.html#make">make your own</a></p>
+  </div>
+</section>"""
+    picks = daily(index, today)
+    day_html = f"""<section class="shelf daily" id="daily" data-day="{today}" data-k="{DAILY}">
+  <div class="sh"><h2>Blocks of the day</h2><p class="note">Picked at random every day, the same for everyone. <span id="daily-date">{e(datetime.datetime.strptime(today, "%Y-%m-%d").strftime("%A, %B %-d"))}</span></p></div>
+  <div class="cards" id="daily-cards">{"".join(card(r, root) for r in picks)}</div>
+</section>""" if index else ""
+    shelves = ""
+    for key, title, note in (("top", "Top rated", "The best rated, with enough ratings to trust."),
+                             ("trending", "Trending", "The most downloaded in the last 7 days."),
+                             ("new", "New", "Published for the first time most recently."),
+                             ("rising", "Rising", "Packages from the last 60 days, gaining downloads fastest."),
+                             ("updated", "Recently updated", "A new version, most recently.")):
+        lst = lists[key][:SHELF]
+        if not lst:
+            continue
+        shelves += f"""<section class="shelf" id="{key}">
+  <div class="sh"><h2>{title}</h2><p class="note">{note}</p><a class="more" href="{root}search.html?sort={key}">See all</a></div>
+  <div class="cards">{"".join(card(r, root) for r in lst)}</div>
+</section>"""
+    home = (day_html + shelves) if index else f'<p class="note">Nothing yet. <a href="{root}help.html#make">Be the first to publish a package.</a></p>'
+    home += f"""<section class="how">
+  <h2>How blocks works</h2>
+  <ol>
+    <li><b>Pull</b> a package once: {copy_box("blocks pull yixuanxu-ai/conv-blocks")}</li>
+    <li><b>Use</b> its blocks by name: <code>blocks.ConvBlock(3, 16)</code>. <code>blocks update</code> gets new versions.</li>
+    <li><b>Share</b> your own, as yourself or your organization: <a href="{root}signup.html">sign up</a>, write a <code>blocks.nn.Block</code>, then
+      <code>blocks build</code> and <code>blocks upload dist/</code></li>
+  </ol>
+  <p>blocks comes with vanilla: <code>pip install pyvanilla</code>. <a href="{root}help.html">Read the help</a>.</p>
+</section>"""
+    return page("blocks · discover blocks for vanilla", home, root, wide_band=hero)
+
+
+def search_page(root):
+    search = f"""<h1 class="pt">Search</h1>
+<form class="big-search inline" action="{root}search.html" role="search"><input id="q" name="q" type="search" placeholder="Search blocks and packages">
+<select id="sort" name="sort" aria-label="Sort by"><option value="">Best match</option><option value="top">Top rated</option><option value="trending">Trending</option>
+<option value="downloads">Most downloaded</option><option value="new">New</option><option value="rising">Rising</option><option value="updated">Recently updated</option></select>
+<button>Search</button></form>
+<p id="count" class="note"></p>
+<div id="hits" class="cards wide"></div>
+<noscript><p>Search needs JavaScript; the <a href="{root}">discover page</a> lists packages without it.</p></noscript>"""
+    return page("Search · blocks", search, root)
+
+
+def profile_page(p, mine, root, fresh=False, members=None, orgs=None):
+    """A publisher's page: a user's or organization's name, bio and picture, its packages, and its members or organizations."""
+    pub = p["login"]
+    mine = sorted(mine, key=lambda r: (-r["downloads"], r["name"]))
+    rated = [r for r in mine if r["ratings"]]
+    avg = sum(r["rating"] * r["ratings"] for r in rated) / max(1, sum(r["ratings"] for r in rated))
+    facts = [x for x in (e(p["location"]) if p.get("location") else None, e(p["company"]) if p.get("company") else None,
+                         f'<a href="{e(p["blog"])}" rel="nofollow noopener ugc">{e(re.sub(r"^https?://", "", p["blog"]))}</a>' if p.get("blog") else None,
+                         f"joined in {e(p['since'])}" if p.get("since") else None) if x]
+    people = ""
+    if members:
+        people = '<h2>Members</h2><div class="people">' + "".join(
+            f'<a class="person" href="{root}user/{e(m["name"])}/"><img src="{e(m["avatar_url"])}" alt="" width="40" height="40" loading="lazy">'
+            f'<span><b>{e(m["display"] or m["name"])}</b> <span class="n">@{e(m["name"])}{" · owner" if m["role"] == "owner" else ""}</span></span></a>'
+            for m in members) + "</div>"
+    if orgs:
+        people = '<h2>Organizations</h2><div class="people">' + "".join(
+            f'<a class="person" href="{root}user/{e(o["name"])}/"><img src="{e(o["avatar_url"])}" alt="" width="40" height="40" loading="lazy">'
+            f'<span><b>{e(o["display"] or o["name"])}</b> <span class="n">@{e(o["name"])}</span></span></a>' for o in orgs) + "</div>"
+    body = f"""<section class="profile">
+  <img class="pfp" src="{e(avatar(p, 112))}" alt="" width="112" height="112">
+  <div>
+    <h1 class="pt">{e(p["name"] or pub)}{' <span class="tag">Organization</span>' if p["type"] == "Organization" else ''}</h1>
+    <p class="handle">@{e(pub)}</p>
+    {f'<p class="bio">{e(p["bio"])}</p>' if p.get("bio") else ''}
+    <p class="facts">{" · ".join(facts)}</p>
+  </div>
+  <dl class="pstats"><div><dt>Packages</dt><dd>{len(mine)}</dd></div><div><dt>Downloads</dt><dd>{count(sum(r["downloads"] for r in mine))}</dd></div>
+    <div><dt>Rating</dt><dd>{f"{avg:.1f}" if rated else "–"}</dd></div></dl>
+</section>
+<h2>Packages</h2>
+<div class="cards wide">{"".join(card(r, root) for r in mine) or '<p class="note">No packages yet.</p>'}</div>
+{people}"""
+    return page(f"{p['name'] or pub} · blocks", body, root, p.get("bio") or f"{pub}'s packages on blocks")
 
 
 # -- the site --------------------------------------------------------------------------------------------------------------------
@@ -446,98 +561,17 @@ def build(data, out, token=None, today=None):
         with open(os.path.join(out, "api", pub, f"{name}.json"), "w") as fh:
             json.dump(m, fh, indent=1, sort_keys=True)
 
-    # the lists
-    def recent(iso, days):
-        return datetime.datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ") >= datetime.datetime.strptime(today, "%Y-%m-%d") - datetime.timedelta(days=days)
-    lists = {
-        "top": sorted(index, key=lambda r: (-r["score"], -r["downloads"], r["id"])),
-        "trending": sorted(index, key=lambda r: (-r["week"], -r["score"], r["id"])),
-        "new": sorted(index, key=lambda r: (r["first"], r["id"]), reverse=True),
-        "rising": sorted([r for r in index if recent(r["first"], 60)], key=lambda r: (-(r["week"] - r["before"]), -r["week"], -r["score"], r["id"])),
-        "updated": sorted(index, key=lambda r: (r["updated"], r["id"]), reverse=True),
-    }
+    lists = lists_of(index, today)
     index.sort(key=lambda r: r["updated"], reverse=True)
     with open(os.path.join(out, "api", "index.json"), "w") as fh:
         json.dump(index, fh, indent=1)
     pubs = sorted({r["publisher"] for r in index})
 
-    hero = f"""<section class="hero">
-  <div class="hero-in">
-    <h1>Blocks for vanilla</h1>
-    <p>Layers other people wrote, one command away: <code>blocks pull publisher/package</code>, then <code>blocks.ConvBlock(...)</code> in your model.</p>
-    <form class="big-search" action="search.html" role="search">
-      <input name="q" type="search" placeholder="Search blocks and packages" aria-label="Search">
-      <button type="submit">Search</button>
-    </form>
-    <p class="stats-line"><b>{len(index):,}</b> packages · <b>{n_blocks:,}</b> blocks · <b>{len(pubs):,}</b> publishers ·
-      <a href="help.html#make">make your own</a></p>
-  </div>
-</section>"""
-    picks = daily(index, today)
-    day_html = f"""<section class="shelf daily" id="daily" data-day="{today}" data-k="{DAILY}">
-  <div class="sh"><h2>Blocks of the day</h2><p class="note">Picked at random every day, the same for everyone. <span id="daily-date">{e(datetime.datetime.strptime(today, "%Y-%m-%d").strftime("%A, %B %-d"))}</span></p></div>
-  <div class="cards" id="daily-cards">{"".join(card(r, "") for r in picks)}</div>
-</section>""" if index else ""
-    shelves = ""
-    for key, title, note in (("top", "Top rated", "The best rated, with enough ratings to trust."),
-                             ("trending", "Trending", "The most downloaded in the last 7 days."),
-                             ("new", "New", "Published for the first time most recently."),
-                             ("rising", "Rising", "Packages from the last 60 days, gaining downloads fastest."),
-                             ("updated", "Recently updated", "A new version, most recently.")):
-        lst = lists[key][:SHELF]
-        if not lst:
-            continue
-        shelves += f"""<section class="shelf" id="{key}">
-  <div class="sh"><h2>{title}</h2><p class="note">{note}</p><a class="more" href="search.html?sort={key}">See all</a></div>
-  <div class="cards">{"".join(card(r, "") for r in lst)}</div>
-</section>"""
-    home = (day_html + shelves) if index else '<p class="note">Nothing yet. <a href="help.html#make">Be the first to publish a package.</a></p>'
-    home += f"""<section class="how">
-  <h2>How blocks works</h2>
-  <ol>
-    <li><b>Pull</b> a package once: {copy_box("blocks pull yixuanxu-ai/conv-blocks")}</li>
-    <li><b>Use</b> its blocks by name: <code>blocks.ConvBlock(3, 16)</code>. <code>blocks update</code> gets new versions.</li>
-    <li><b>Share</b> your own, as yourself or your organization: write a <code>blocks.nn.Block</code>, then <code>blocks build</code> and
-      <code>blocks upload dist/</code></li>
-  </ol>
-  <p>blocks comes with vanilla: <code>pip install pyvanilla</code>. <a href="help.html">Read the help</a>.</p>
-</section>"""
-    write(out, "index.html", page("blocks · discover blocks for vanilla", home, "", wide_band=hero))
-
-    search = """<h1 class="pt">Search</h1>
-<form class="big-search inline" action="search.html" role="search"><input id="q" name="q" type="search" placeholder="Search blocks and packages">
-<select id="sort" name="sort" aria-label="Sort by"><option value="">Best match</option><option value="top">Top rated</option><option value="trending">Trending</option>
-<option value="downloads">Most downloaded</option><option value="new">New</option><option value="rising">Rising</option><option value="updated">Recently updated</option></select>
-<button>Search</button></form>
-<p id="count" class="note"></p>
-<div id="hits" class="cards wide"></div>
-<noscript><p>Search needs JavaScript; the <a href="index.html">discover page</a> lists packages without it.</p></noscript>"""
-    write(out, "search.html", page("Search · blocks", search, ""))
-
+    write(out, "index.html", discover_page(index, lists, today, ""))
+    write(out, "search.html", search_page(""))
     for pub in pubs:
-        p = profiles[pub]
-        mine = sorted((r for r in index if r["publisher"] == pub), key=lambda r: (-r["downloads"], r["name"]))
-        rated = [r for r in mine if r["ratings"]]
-        avg = sum(r["rating"] * r["ratings"] for r in rated) / max(1, sum(r["ratings"] for r in rated))
-        facts = [x for x in (e(p["location"]) if p["location"] else None, e(p["company"]) if p["company"] else None,
-                             f'<a href="{e(p["blog"])}" rel="nofollow noopener ugc">{e(re.sub(r"^https?://", "", p["blog"]))}</a>' if p["blog"] else None,
-                             f'<a href="https://github.com/{e(pub)}" rel="nofollow noopener">github.com/{e(pub)}</a>',
-                             f"on GitHub since {e(p['since'])}" if p["since"] else None) if x]
-        body = f"""<section class="profile">
-  <img class="pfp" src="{e(avatar(p, 112))}" alt="" width="112" height="112">
-  <div>
-    <h1 class="pt">{e(p["name"] or pub)}{' <span class="tag">Organization</span>' if p["type"] == "Organization" else ''}</h1>
-    <p class="handle">@{e(pub)}</p>
-    {f'<p class="bio">{e(p["bio"])}</p>' if p["bio"] else ''}
-    <p class="facts">{" · ".join(facts)}</p>
-  </div>
-  <dl class="pstats"><div><dt>Packages</dt><dd>{len(mine)}</dd></div><div><dt>Downloads</dt><dd>{count(sum(r["downloads"] for r in mine))}</dd></div>
-    <div><dt>Rating</dt><dd>{f"{avg:.1f}" if rated else "–"}</dd></div></dl>
-</section>
-<p class="note">Name, bio and picture are {e(pub)}'s GitHub profile{', refreshed every day' if token else ''}.</p>
-<h2>Packages</h2>
-<div class="cards wide">{"".join(card(r, "../../") for r in mine)}</div>"""
-        write(out, f"user/{pub}/index.html", page(f"{p['name'] or pub} · blocks", body, "../../", p["bio"] or f"{pub}'s packages on blocks"))
+        mine = [r for r in index if r["publisher"] == pub]
+        write(out, f"user/{pub}/index.html", profile_page(profiles[pub], mine, "../../", fresh=bool(token)))
     with open(os.path.join(HERE, "help.html")) as fh:
         write(out, "help.html", page("Help · blocks", fh.read(), ""))
     with open(os.path.join(HERE, "login.html")) as fh:

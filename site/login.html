@@ -1,25 +1,17 @@
 <div class="doc-page narrow">
 <h1 class="pt">Log in</h1>
-<p class="lead">blocks accounts are GitHub accounts: your packages are published under your GitHub name. There is no password to make.</p>
-
+<p class="lead">Your blocks account: packages are published under its name. <a href="signup.html">New here? Sign up.</a></p>
+<form class="card-login authform" id="login-form" data-api="/api/login">
+  <label>Name <input name="name" autocomplete="username" required maxlength="39"></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="btn" type="submit">Log in</button>
+  <p class="note" role="status" data-msg></p>
+</form>
 <div class="card-login">
   <h2>In a terminal</h2>
   <pre><code>blocks login</code></pre>
-  <p>If the <a href="https://cli.github.com">GitHub CLI</a> is logged in, blocks offers to use its login. Otherwise it asks for an API key.</p>
-  <p>The key is saved for your user only, and <b>forgotten after two weeks</b>: log in again then. <code>blocks whoami</code> shows when it
-  expires; <code>blocks logout</code> forgets it now.</p>
-</div>
-
-<div class="card-login" id="key">
-  <h2>API keys</h2>
-  <p>An API key is a GitHub token with two scopes: <code>gist</code> (to hold the upload) and <code>public_repo</code> (to ask the registry to publish it).</p>
-  <p><a class="btn" href="{KEY_URL}" rel="noopener">Create an API key on GitHub</a></p>
-  <p>Give it an expiry. Then paste it into <code>blocks login</code>, or, for CI, set it as <code>BLOCKS_API_KEY</code>. A key from the
-  environment is used as it is and never saved.</p>
-</div>
-
-<div class="card-login">
-  <h2>Your packages</h2>
-  <form id="mine"><input name="u" placeholder="Your GitHub name" aria-label="GitHub name" autocomplete="username"><button class="btn">Show</button></form>
+  <p>It asks for your name and password and saves an API key for your user only, <b>forgotten after two weeks</b>. <code>blocks whoami</code>
+  shows when; <code>blocks logout</code> forgets it now. For CI, make a key on <a href="account.html#keys">your account page</a> and set it as
+  <code>BLOCKS_API_KEY</code>.</p>
 </div>
 </div>

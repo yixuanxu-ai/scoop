@@ -11,8 +11,6 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "registry"))
 import publish  # noqa: E402
-import rate  # noqa: E402
-import stats  # noqa: E402
 import blk as sop  # noqa: E402
 
 CODE = b'''import vanilla.blocks as blocks
@@ -175,58 +173,6 @@ class Checks(unittest.TestCase):
             self.assertEqual(open(os.path.join(d, v["logo"]["file"]), "rb").read(), logo)
         finally:
             shutil.rmtree(d)
-
-
-def rating_issue(user="bob", title="rate alice/blocks", stars="4", review="Nice blocks.\n<!-- a comment -->"):
-    return {"number": 9, "title": title, "user": {"login": user, "type": "User"},
-            "body": f"{rate.MARK}\nstars: {stars}\nreview:\n{review}\n"}
-
-
-class Ratings(unittest.TestCase):
-    def setUp(self):
-        self.d = tempfile.mkdtemp()
-        data = package()
-        publish.record(self.d, "alice", "blocks", "0.1.0", data, sop.unpack(data)[0], 3, "2026-12-27T00:00:00Z")
-        self.meta = json.load(open(os.path.join(self.d, "packages", "alice", "blocks.json")))
-
-    def tearDown(self):
-        shutil.rmtree(self.d)
-
-    def refused(self, match, fn, *a):
-        with self.assertRaises(publish.Refused) as e:
-            fn(*a)
-        self.assertIn(match, e.exception.error)
-
-    def test_a_rating(self):
-        import datetime
-        now = datetime.datetime(2026, 12, 31, tzinfo=datetime.timezone.utc)
-        self.assertEqual(rate.read_rating(rating_issue()), ("alice", "blocks", "bob", 4, "Nice blocks."))
-        self.assertIsNone(rate.read_rating({"title": "a bug", "body": "x", "user": {"login": "bob", "type": "User"}}))
-        self.refused("no `stars:` line", rate.read_rating, rating_issue(stars="9"))
-        self.refused("at most 1000", rate.read_rating, rating_issue(review="x" * 1001))
-        rate.check_rater(FakeGH(), self.meta, "bob", now)
-        self.refused("their own packages", rate.check_rater, FakeGH(), self.meta, "alice", now)
-        self.refused("7 days old", rate.check_rater, FakeGH(), self.meta, "newbie", now)
-        rate.save(self.d, "alice", "blocks", "bob", 4, "Nice.", "0.1.0", 9, "2026-12-31T00:00:00Z")
-        rate.save(self.d, "alice", "blocks", "bob", 2, "", "0.1.0", 10, "2026-12-31T01:00:00Z")
-        got = json.load(open(os.path.join(self.d, "ratings", "alice", "blocks.json")))
-        self.assertEqual(list(got), ["bob"], "one rating per account: the new one replaces it")
-        self.assertEqual(got["bob"]["stars"], 2)
-        rate.save(self.d, "alice", "blocks", "bob", 0, "", "0.1.0", 11, "2026-12-31T02:00:00Z")
-        self.assertEqual(json.load(open(os.path.join(self.d, "ratings", "alice", "blocks.json"))), {})
-
-    def test_organization_members_do_not_rate_its_packages(self):
-        import datetime
-        now = datetime.datetime(2026, 12, 31, tzinfo=datetime.timezone.utc)
-        meta = dict(self.meta, publisher="team")
-        self.refused("members of team", rate.check_rater, FakeGH(), meta, "bob", now)
-
-    def test_daily_snapshots_keep_120_days(self):
-        for i in range(125):
-            stats.snapshot(self.d, f"2026-{1 + i // 28:02d}-{1 + i % 28:02d}", {"alice/blocks": i})
-        s = json.load(open(os.path.join(self.d, "stats", "downloads.json")))
-        self.assertEqual(len(s["days"]), 120)
-        self.assertEqual(s["days"][max(s["days"])], {"alice/blocks": 124})
 
 
 if __name__ == "__main__":

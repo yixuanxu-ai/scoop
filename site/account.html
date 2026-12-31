@@ -1,0 +1,48 @@
+<div class="doc-page" id="account" hidden>
+<h1 class="pt">Your account</h1>
+<p class="lead">Logged in as <b id="acc-name"></b>. <a id="acc-page" href="#">Your public page</a> · <button class="linkish" id="logout">Log out</button></p>
+
+<section class="card-login" id="profile">
+  <h2>Profile</h2>
+  <div class="avatar-edit"><img id="acc-avatar" src="" alt="" width="96" height="96">
+    <div><label class="btn ghost">Change picture<input type="file" accept="image/png,image/jpeg,image/webp" id="avatar-file" hidden></label>
+    <button class="linkish" id="avatar-clear" type="button">Remove</button>
+    <p class="note">PNG, JPEG or WebP, at most 512 KiB.</p></div></div>
+  <form id="profile-form" class="stack">
+    <label>Display name <input name="display" maxlength="100"></label>
+    <label>Bio <textarea name="bio" maxlength="300" rows="3"></textarea></label>
+    <label>Link <input name="link" maxlength="200" placeholder="https://"></label>
+    <label>Location <input name="location" maxlength="80"></label>
+    <button class="btn" type="submit">Save</button> <span class="note" role="status" data-msg></span>
+  </form>
+</section>
+
+<section class="card-login" id="keys">
+  <h2>API keys</h2>
+  <p>A key lets <code>blocks</code> upload and rate as you without your password. Each lasts two weeks. <code>blocks login</code> makes one
+  for you; make one here for CI and set it as <code>BLOCKS_API_KEY</code>.</p>
+  <form id="key-form" class="row"><input name="label" placeholder="What it is for (for example: CI)" maxlength="60"><button class="btn" type="submit">New key</button></form>
+  <p id="new-key" class="newkey" hidden></p>
+  <table class="files"><thead><tr><th>Key</th><th>Made</th><th>Expires</th><th></th></tr></thead><tbody id="key-list"></tbody></table>
+</section>
+
+<section class="card-login" id="orgs">
+  <h2>Organizations</h2>
+  <p>An organization publishes packages under its own name (<code>blocks upload dist/ --org my-lab</code>). Its owners add members; every
+  member can publish.</p>
+  <div id="org-list"></div>
+  <form id="org-form" class="row"><input name="name" placeholder="organization name" maxlength="39" required><input name="display" placeholder="Display name" maxlength="100"><button class="btn" type="submit">Create</button></form>
+  <p class="note" role="status" data-msg></p>
+</section>
+
+<section class="card-login" id="password">
+  <h2>Password</h2>
+  <form id="password-form" class="stack">
+    <label>Current password <input name="old" type="password" autocomplete="current-password" required></label>
+    <label>New password <input name="new" type="password" autocomplete="new-password" required minlength="8"></label>
+    <button class="btn" type="submit">Change it</button> <span class="note" role="status" data-msg></span>
+  </form>
+</section>
+</div>
+<div class="doc-page narrow" id="account-out" hidden><h1 class="pt">Your account</h1><p>You are not logged in. <a href="login.html">Log in</a> or <a href="signup.html">sign up</a>.</p></div>
+<noscript><p>The account page needs JavaScript.</p></noscript>

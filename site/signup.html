@@ -1,0 +1,14 @@
+<div class="doc-page narrow">
+<h1 class="pt">Sign up</h1>
+<p class="lead">A blocks account is a name and a password; there is no email. Your packages are published as <code>name/package</code>.</p>
+<form class="card-login authform" id="signup-form" data-api="/api/signup">
+  <label>Name <input name="name" autocomplete="username" required maxlength="39" pattern="[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}"
+    title="letters, digits and single dashes, not at the ends"></label>
+  <label>Password <input name="password" type="password" autocomplete="new-password" required minlength="8"></label>
+  <p class="note">Lower case letters, digits and dashes (it is part of every package's name, so it never changes). Passwords are at least
+  8 characters. There is no recovery: keep it somewhere safe.</p>
+  <button class="btn" type="submit">Sign up</button>
+  <p class="note" role="status" data-msg></p>
+</form>
+<p class="note">Already have an account? <a href="login.html">Log in</a>. In a terminal: <code>blocks signup</code>.</p>
+</div>

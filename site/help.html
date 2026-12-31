@@ -10,7 +10,7 @@ that you build models from. It comes with vanilla (<code>pip install pyvanilla</
 blocks pull yixuanxu-ai/conv-blocks           # the latest release
 blocks list                                   # what you have
 blocks remove yixuanxu-ai/conv-blocks</code></pre>
-<p>Packages are named <code>publisher/package</code>; the publisher is the GitHub account that uploaded it. A pull downloads the
+<p>Packages are named <code>publisher/package</code>; the publisher is the registry account (a person or an organization) that published it. A pull downloads the
 <code>.blk</code> file, checks its SHA-256 against the registry, checks the code again, and installs it for your user.</p>
 
 <h2 id="use">Use its blocks</h2>
@@ -87,13 +87,14 @@ vanilla: ">=0.3"                   # the vanilla it needs</code></pre>
 
 <h2 id="upload">Upload</h2>
 <pre><code>blocks upload dist/</code></pre>
-<p>Uploads need you to be <a href="login.html">logged in</a> (with your GitHub account) or an API key in <code>BLOCKS_API_KEY</code>.
-The package is published as <code>&lt;your GitHub name&gt;/&lt;name&gt;@&lt;version&gt;</code>, usually within a minute. A published
+<p>Uploads need an account: <a href="signup.html">sign up</a> (or <code>blocks signup</code>), then <code>blocks login</code>, or set an API key
+from <a href="account.html#keys">your account page</a> as <code>BLOCKS_API_KEY</code>.
+The package is published as <code>&lt;your name&gt;/&lt;name&gt;@&lt;version&gt;</code> as soon as it passes the checks. A published
 version never changes: to fix something, raise the version and upload again.</p>
 
-<h2 id="pictures">A logo and pictures</h2>
-<pre><code>logo: logo.png                              # in blocks.yml: beside the package in every list
-images: [media/diagram.png, media/results.png]   # up to 6, on the package's page</code></pre>
+<h2 id="pictures">A logo and thumbnails</h2>
+<pre><code>logo: logo.png          # in blocks.yml: the package's icon, beside it in every list
+thumbnails: media/      # a folder: every picture in it, in name order (or a list: [a.png, b.png])</code></pre>
 <p>PNG, JPEG or WebP, at most 512 KiB each and 16 to 4096 pixels a side; a square logo of 256 pixels looks best. <code>blocks build</code>
 checks them and puts them in <code>dist/&lt;name&gt;-&lt;version&gt;.media/</code>; <code>blocks upload</code> sends them with the package.
 They stay out of the <code>.blk</code> itself, so a package is the same file with or without them. Without a logo, the lists show the
@@ -109,15 +110,14 @@ it (all of them, or <code>blocks update publisher/package</code>; <code>--pre</c
 
 <h2 id="orgs">Organizations</h2>
 <pre><code>blocks upload dist/ --org my-lab           # published as my-lab/&lt;name&gt;@&lt;version&gt;</code></pre>
-<p>Any GitHub organization can publish: its <b>public</b> members upload under its name. There is nothing to sign up for; the registry
-checks the membership with GitHub at each upload (make yours public on the organization's People page). The organization's page shows
-its GitHub name, description and picture, and each version says which member uploaded it.</p>
+<p>Create an organization on <a href="account.html#orgs">your account page</a>; its name shares the namespace with people's names. Its
+owners add members by name (as members or owners), and every member can upload under it. The organization has its own page, name, bio and
+picture, and each version says which member uploaded it.</p>
 
 <h2 id="rate">Ratings and reviews</h2>
-<p>On a package's page, click a star under <b>Rate it</b>: it opens a GitHub issue with your rating filled in. Add a review under
-<code>review:</code> if you like (at most 1000 characters) and submit. Or, from a terminal: <code>blocks rate publisher/package 4 -m "Fast."</code></p>
-<p>One rating per GitHub account and package: rating again replaces yours, and <code>stars: 0</code> takes it back. Accounts must be a
-week old, and publishers (and an organization's members) do not rate their own packages.</p>
+<p>On a package's page, pick the stars under <b>Rate it</b>, add a review if you like (at most 1000 characters), and post it. Or, from a terminal: <code>blocks rate publisher/package 4 -m "Fast."</code></p>
+<p>One rating per account and package: rating again replaces yours, and <b>Take mine back</b> (or <code>blocks rate ... 0</code>) removes it.
+Accounts can rate once they are 3 days old, and publishers (and an organization's members) do not rate their own packages.</p>
 
 <h2 id="lists">Top, trending, new and rising</h2>
 <table>
@@ -127,8 +127,7 @@ week old, and publishers (and an organization's members) do not rate their own p
 <tr><th>New</th><td>first published most recently</td></tr>
 <tr><th>Rising</th><td>packages from the last 60 days whose downloads grew most against the week before</td></tr>
 </table>
-<p>Downloads are counted by GitHub: <code>blocks pull</code> downloads from the package's GitHub release, and the registry reads the
-totals once a day. Nobody's downloads are recorded, only the totals.</p>
+<p>Downloads are counted by the registry: one per file served, per day. Nothing about who downloaded is kept.</p>
 
 <h2 id="rules">What a block may use</h2>
 <p>A block's code may import <code>vanilla.blocks</code>, <code>vanilla.nn</code>, the package's own modules, and the pure standard modules
@@ -143,10 +142,9 @@ its top level holds only imports, classes, functions and constants. <code>blocks
 and <a href="https://github.com/yixuanxu-ai/blocks/issues/new">report</a> anything suspicious.</p>
 
 <h2 id="how">How the registry works</h2>
-<p>The registry is this website plus the <a href="https://github.com/yixuanxu-ai/blocks">yixuanxu-ai/blocks</a> repository. Accounts are
-GitHub accounts. <code>blocks upload</code> puts the <code>.blk</code> in a private gist of yours and opens an issue that asks for it to be
-published. A workflow checks that the issue and the gist are both yours, that the file matches, and that the code passes the rules. It
-then stores the file in the repository's <code>registry</code> branch, answers on the issue, and rebuilds this site. blocks then deletes
-the gist. The data is public: <a href="api/index.json">api/index.json</a> lists every package, and <code>api/&lt;publisher&gt;/&lt;name&gt;.json</code>
-gives each one's versions and hashes.</p>
+<p>The registry is this website and its server, with its own accounts: a name and a password (hashed with scrypt; there is no email).
+<code>blocks upload</code> sends the package with your API key; the server checks it with the same code <code>blocks build</code> runs
+(<a href="https://github.com/yixuanxu-ai/blocks">its source</a>; a package's code is never run) and publishes it at once. The data is
+public: <a href="api/index.json">api/index.json</a> lists every package, and <code>api/&lt;publisher&gt;/&lt;name&gt;.json</code> gives each
+one's versions and hashes.</p>
 </div>
