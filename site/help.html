@@ -1,57 +1,57 @@
 <div class="doc-page">
 <h1 class="pt">Help</h1>
-<p class="lead">scoop is vanilla's package manager for <b>blocks</b>: reusable layers, such as a convolution block or a residual stage,
+<p class="lead">blocks is vanilla's package manager for <b>blocks</b>: reusable layers, such as a convolution block or a residual stage,
 that you build models from. It comes with vanilla (<code>pip install pyvanilla</code>). It shares layers, not trained models.</p>
-<nav class="toc"><a href="#pull">Pull a package</a><a href="#use">Use its blocks</a><a href="#make">Make a package</a><a href="#yml">scoop.yml</a>
-<a href="#build">Build</a><a href="#upload">Upload</a><a href="#rules">What a block may use</a><a href="#safety">How safe is a package?</a><a href="#how">How the registry works</a></nav>
+<nav class="toc"><a href="#pull">Pull a package</a><a href="#use">Use its blocks</a><a href="#make">Make a package</a><a href="#yml">blocks.yml</a>
+<a href="#build">Build</a><a href="#upload">Upload</a><a href="#pictures">Pictures</a><a href="#update">Update</a><a href="#orgs">Organizations</a><a href="#rate">Ratings</a><a href="#lists">The lists</a><a href="#rules">What a block may use</a><a href="#safety">How safe is a package?</a><a href="#how">How the registry works</a></nav>
 
 <h2 id="pull">Pull a package</h2>
-<pre><code>scoop pull yixuanxu-ai/conv-blocks@0.1.0     # one version
-scoop pull yixuanxu-ai/conv-blocks           # the latest release
-scoop list                                   # what you have
-scoop remove yixuanxu-ai/conv-blocks</code></pre>
+<pre><code>blocks pull yixuanxu-ai/conv-blocks@0.1.0     # one version
+blocks pull yixuanxu-ai/conv-blocks           # the latest release
+blocks list                                   # what you have
+blocks remove yixuanxu-ai/conv-blocks</code></pre>
 <p>Packages are named <code>publisher/package</code>; the publisher is the GitHub account that uploaded it. A pull downloads the
-<code>.sop</code> file, checks its SHA-256 against the registry, checks the code again, and installs it for your user.</p>
+<code>.blk</code> file, checks its SHA-256 against the registry, checks the code again, and installs it for your user.</p>
 
 <h2 id="use">Use its blocks</h2>
 <pre><code>import vanilla.nn as nn
-import vanilla.scoop as scoop
+import vanilla.blocks as blocks
 
 
 class Detector(nn.Model):
     def __init__(self):
         super().__init__(name="shapes", input=[3, 128, 128])
-        self.stem = scoop.ConvBlock(3, 16, stride=2)
-        self.body = scoop.ConvBlock(16, 32, stride=2)
+        self.stem = blocks.ConvBlock(3, 16, stride=2)
+        self.body = blocks.ConvBlock(16, 32, stride=2)
         self.head = nn.DetectionHead(in_ch=32)
 
     def forward(self, x):
         return self.head(self.body(self.stem(x)))</code></pre>
-<p><code>scoop.ConvBlock</code> is found in the packages you pulled. If two have a block with that name, say which:
-<code>scoop.get("yixuanxu-ai/conv-blocks").ConvBlock</code>. A saved model (<code>.vn</code>) holds its layers, so it loads
+<p><code>blocks.ConvBlock</code> is found in the packages you pulled. If two have a block with that name, say which:
+<code>blocks.get("yixuanxu-ai/conv-blocks").ConvBlock</code>. A saved model (<code>.vn</code>) holds its layers, so it loads
 without the package.</p>
 
 <h2 id="make">Make a package</h2>
-<pre><code>scoop init conv-blocks        # scoop.yml, blocks.py and README.md, to edit</code></pre>
-<p>A package is one or more blocks: classes that subclass <code>scoop.nn.Block</code>. <code>scoop.nn</code> is
+<pre><code>blocks init conv-blocks        # blocks.yml, blocks.py and README.md, to edit</code></pre>
+<p>A package is one or more blocks: classes that subclass <code>blocks.nn.Block</code>. <code>blocks.nn</code> is
 <code>vanilla.nn</code> without <code>Model</code>.</p>
-<pre><code>import vanilla.scoop as scoop
+<pre><code>import vanilla.blocks as blocks
 
 
-class ConvBlock(scoop.nn.Block):
+class ConvBlock(blocks.nn.Block):
     """A 3x3 convolution, batch normalisation and SiLU."""
 
     def __init__(self, in_ch, out_ch, stride=1):
         super().__init__()
-        self.conv = scoop.nn.Conv2D(in_ch, out_ch, kernel_size=3, stride=stride, bias=False)
-        self.bn = scoop.nn.BatchNorm(out_ch)
-        self.act = scoop.nn.SiLU()
+        self.conv = blocks.nn.Conv2D(in_ch, out_ch, kernel_size=3, stride=stride, bias=False)
+        self.bn = blocks.nn.BatchNorm(out_ch)
+        self.act = blocks.nn.SiLU()
 
     def forward(self, x):
         return self.act(self.bn(self.conv(x)))
 
 
-class Residual(scoop.nn.Block):
+class Residual(blocks.nn.Block):
     """Two ConvBlocks with the input added back."""
 
     def __init__(self, ch):
@@ -63,7 +63,7 @@ class Residual(scoop.nn.Block):
         return x + self.b(self.a(x))</code></pre>
 <p>Every public block class in the sources is exported. The docstring and the options of <code>__init__</code> are shown on the package's page.</p>
 
-<h2 id="yml">scoop.yml</h2>
+<h2 id="yml">blocks.yml</h2>
 <pre><code>name: conv-blocks                  # lower case, digits and dashes
 version: 0.1.0                     # MAJOR.MINOR.PATCH, or 0.2.0b1 for a pre-release ("ver:" works too)
 description: Convolution blocks for small detectors.
@@ -79,35 +79,74 @@ vanilla: ">=0.3"                   # the vanilla it needs</code></pre>
 <p><b>Required:</b> name, version, description, author, source. Links must be <code>https://</code>.</p>
 
 <h2 id="build">Build</h2>
-<pre><code>scoop build</code></pre>
-<p>Checks <code>scoop.yml</code> and the code, imports the blocks to make sure they are real blocks, and writes:</p>
+<pre><code>blocks build</code></pre>
+<p>Checks <code>blocks.yml</code> and the code, imports the blocks to make sure they are real blocks, and writes:</p>
 <ul><li><code>build/&lt;name&gt;-&lt;version&gt;/</code>: the files that go into the package, to look at;</li>
-<li><code>dist/&lt;name&gt;-&lt;version&gt;.sop</code>: the package. The same sources always give the same bytes.</li></ul>
-<p>Try it before uploading: <code>scoop pull dist/conv-blocks-0.1.0.sop</code> installs it as <code>local/conv-blocks</code>.</p>
+<li><code>dist/&lt;name&gt;-&lt;version&gt;.blk</code>: the package. The same sources always give the same bytes.</li></ul>
+<p>Try it before uploading: <code>blocks pull dist/conv-blocks-0.1.0.blk</code> installs it as <code>local/conv-blocks</code>.</p>
 
 <h2 id="upload">Upload</h2>
-<pre><code>scoop upload dist/</code></pre>
-<p>Uploads need you to be <a href="login.html">logged in</a> (with your GitHub account) or an API key in <code>SCOOP_API_KEY</code>.
+<pre><code>blocks upload dist/</code></pre>
+<p>Uploads need you to be <a href="login.html">logged in</a> (with your GitHub account) or an API key in <code>BLOCKS_API_KEY</code>.
 The package is published as <code>&lt;your GitHub name&gt;/&lt;name&gt;@&lt;version&gt;</code>, usually within a minute. A published
 version never changes: to fix something, raise the version and upload again.</p>
 
+<h2 id="pictures">A logo and pictures</h2>
+<pre><code>logo: logo.png                              # in blocks.yml: beside the package in every list
+images: [media/diagram.png, media/results.png]   # up to 6, on the package's page</code></pre>
+<p>PNG, JPEG or WebP, at most 512 KiB each and 16 to 4096 pixels a side; a square logo of 256 pixels looks best. <code>blocks build</code>
+checks them and puts them in <code>dist/&lt;name&gt;-&lt;version&gt;.media/</code>; <code>blocks upload</code> sends them with the package.
+They stay out of the <code>.blk</code> itself, so a package is the same file with or without them. Without a logo, the lists show the
+package's first letter.</p>
+
+<h2 id="update">Update a package</h2>
+<p><b>Your own:</b> raise <code>version</code> in <code>blocks.yml</code>, then <code>blocks build</code> and <code>blocks upload dist/</code>.
+The new version becomes the package's page; the old ones stay, unchanged, under Versions. Pre-releases (<code>0.2.0b1</code>) are
+published too, but not picked by default.</p>
+<p><b>Someone else's:</b> <code>blocks outdated</code> lists the pulled packages with a newer version, and <code>blocks update</code> pulls
+it (all of them, or <code>blocks update publisher/package</code>; <code>--pre</code> includes pre-releases). The old version stays on disk:
+<code>blocks pull publisher/package@&lt;old&gt;</code> goes back without a download.</p>
+
+<h2 id="orgs">Organizations</h2>
+<pre><code>blocks upload dist/ --org my-lab           # published as my-lab/&lt;name&gt;@&lt;version&gt;</code></pre>
+<p>Any GitHub organization can publish: its <b>public</b> members upload under its name. There is nothing to sign up for; the registry
+checks the membership with GitHub at each upload (make yours public on the organization's People page). The organization's page shows
+its GitHub name, description and picture, and each version says which member uploaded it.</p>
+
+<h2 id="rate">Ratings and reviews</h2>
+<p>On a package's page, click a star under <b>Rate it</b>: it opens a GitHub issue with your rating filled in. Add a review under
+<code>review:</code> if you like (at most 1000 characters) and submit. Or, from a terminal: <code>blocks rate publisher/package 4 -m "Fast."</code></p>
+<p>One rating per GitHub account and package: rating again replaces yours, and <code>stars: 0</code> takes it back. Accounts must be a
+week old, and publishers (and an organization's members) do not rate their own packages.</p>
+
+<h2 id="lists">Top, trending, new and rising</h2>
+<table>
+<tr><th>Blocks of the day</th><td>picked at random every day (UTC), the same for everyone</td></tr>
+<tr><th>Top rated</th><td>the average rating, pulled toward 3 stars until a package has enough ratings, so one 5-star rating does not outrank many 4.8s</td></tr>
+<tr><th>Trending</th><td>the most downloads in the last 7 days</td></tr>
+<tr><th>New</th><td>first published most recently</td></tr>
+<tr><th>Rising</th><td>packages from the last 60 days whose downloads grew most against the week before</td></tr>
+</table>
+<p>Downloads are counted by GitHub: <code>blocks pull</code> downloads from the package's GitHub release, and the registry reads the
+totals once a day. Nobody's downloads are recorded, only the totals.</p>
+
 <h2 id="rules">What a block may use</h2>
-<p>A block's code may import <code>vanilla.scoop</code>, <code>vanilla.nn</code>, the package's own modules, and the pure standard modules
+<p>A block's code may import <code>vanilla.blocks</code>, <code>vanilla.nn</code>, the package's own modules, and the pure standard modules
 <code>math</code>, <code>typing</code>, <code>functools</code>, <code>itertools</code>, <code>collections</code>, <code>dataclasses</code>,
 <code>enum</code>, <code>numbers</code> and <code>abc</code>. It may not use files, processes or the network, <code>eval</code>,
 <code>exec</code>, <code>open</code>, dynamic <code>getattr</code>, or Python's internals (<code>__globals__</code> and the like), and
-its top level holds only imports, classes, functions and constants. <code>scoop build</code> tells you the line if something is not allowed.</p>
+its top level holds only imports, classes, functions and constants. <code>blocks build</code> tells you the line if something is not allowed.</p>
 
 <h2 id="safety">How safe is a package?</h2>
-<p>Every package's code passes those rules three times: at <code>scoop build</code>, when the registry receives it, and at
-<code>scoop pull</code>. The rules are a filter, not a sandbox. Pull packages from publishers you trust, as with any package manager,
-and <a href="https://github.com/yixuanxu-ai/scoop/issues/new">report</a> anything suspicious.</p>
+<p>Every package's code passes those rules three times: at <code>blocks build</code>, when the registry receives it, and at
+<code>blocks pull</code>. The rules are a filter, not a sandbox. Pull packages from publishers you trust, as with any package manager,
+and <a href="https://github.com/yixuanxu-ai/blocks/issues/new">report</a> anything suspicious.</p>
 
 <h2 id="how">How the registry works</h2>
-<p>The registry is this website plus the <a href="https://github.com/yixuanxu-ai/scoop">yixuanxu-ai/scoop</a> repository. Accounts are
-GitHub accounts. <code>scoop upload</code> puts the <code>.sop</code> in a private gist of yours and opens an issue that asks for it to be
+<p>The registry is this website plus the <a href="https://github.com/yixuanxu-ai/blocks">yixuanxu-ai/blocks</a> repository. Accounts are
+GitHub accounts. <code>blocks upload</code> puts the <code>.blk</code> in a private gist of yours and opens an issue that asks for it to be
 published. A workflow checks that the issue and the gist are both yours, that the file matches, and that the code passes the rules. It
-then stores the file in the repository's <code>registry</code> branch, answers on the issue, and rebuilds this site. scoop then deletes
+then stores the file in the repository's <code>registry</code> branch, answers on the issue, and rebuilds this site. blocks then deletes
 the gist. The data is public: <a href="api/index.json">api/index.json</a> lists every package, and <code>api/&lt;publisher&gt;/&lt;name&gt;.json</code>
 gives each one's versions and hashes.</p>
 </div>

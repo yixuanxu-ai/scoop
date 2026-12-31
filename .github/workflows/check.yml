@@ -15,6 +15,6 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: The registry checks packages exactly as vanilla does
-        run: diff -u _vanilla/src/vanilla/scoop/_sop.py registry/sop.py
+        run: diff -u _vanilla/src/vanilla/blocks/_blk.py registry/blk.py
       - run: python -m unittest discover -s tests -v
       - run: pip install -q markdown nh3 && python site/build.py --data tests/no-data --out _site

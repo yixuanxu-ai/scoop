@@ -5,7 +5,7 @@ description: ConvBlock, Bottleneck, CSPBlock and SPPF, the building blocks of sm
 author: Yixuan Xu
 source: blocks.py
 license: AGPL-3.0-or-later
-repo: https://github.com/yixuanxu-ai/scoop/tree/main/examples/conv-blocks
+repo: https://github.com/yixuanxu-ai/blocks/tree/main/examples/conv-blocks
 whitepaper: https://arxiv.org/abs/1911.11929
 keywords: [conv, csp, sppf, detection]
 vanilla: ">=0.3"

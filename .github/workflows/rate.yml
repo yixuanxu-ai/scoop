@@ -1,0 +1,26 @@
+# Records a rating: the website's "Rate it" buttons and `blocks rate` open an issue titled "rate <publisher>/<package>".
+# All checks are in registry/rate.py. Nothing from the issue is put into a shell command.
+name: rate
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write     # the registry branch
+  issues: write       # the answer
+  actions: write      # rebuild the site
+jobs:
+  rate:
+    if: startsWith(github.event.issue.title, 'rate ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { ref: registry, path: data, fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python registry/rate.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BLOCKS_DATA: data

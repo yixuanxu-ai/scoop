@@ -1,20 +1,20 @@
 <div class="doc-page narrow">
 <h1 class="pt">Log in</h1>
-<p class="lead">scoop accounts are GitHub accounts: your packages are published under your GitHub name. There is no password to make.</p>
+<p class="lead">blocks accounts are GitHub accounts: your packages are published under your GitHub name. There is no password to make.</p>
 
 <div class="card-login">
   <h2>In a terminal</h2>
-  <pre><code>scoop login</code></pre>
-  <p>If the <a href="https://cli.github.com">GitHub CLI</a> is logged in, scoop offers to use its login. Otherwise it asks for an API key.</p>
-  <p>The key is saved for your user only, and <b>forgotten after two weeks</b>: log in again then. <code>scoop whoami</code> shows when it
-  expires; <code>scoop logout</code> forgets it now.</p>
+  <pre><code>blocks login</code></pre>
+  <p>If the <a href="https://cli.github.com">GitHub CLI</a> is logged in, blocks offers to use its login. Otherwise it asks for an API key.</p>
+  <p>The key is saved for your user only, and <b>forgotten after two weeks</b>: log in again then. <code>blocks whoami</code> shows when it
+  expires; <code>blocks logout</code> forgets it now.</p>
 </div>
 
 <div class="card-login" id="key">
   <h2>API keys</h2>
   <p>An API key is a GitHub token with two scopes: <code>gist</code> (to hold the upload) and <code>public_repo</code> (to ask the registry to publish it).</p>
   <p><a class="btn" href="{KEY_URL}" rel="noopener">Create an API key on GitHub</a></p>
-  <p>Give it an expiry. Then paste it into <code>scoop login</code>, or, for CI, set it as <code>SCOOP_API_KEY</code>. A key from the
+  <p>Give it an expiry. Then paste it into <code>blocks login</code>, or, for CI, set it as <code>BLOCKS_API_KEY</code>. A key from the
   environment is used as it is and never saved.</p>
 </div>
 

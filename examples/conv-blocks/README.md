@@ -12,24 +12,24 @@ The blocks most small YOLO-style detectors are built from, for [vanilla](https:/
 ## Use
 
 ```bash
-scoop pull yixuanxu-ai/conv-blocks
+blocks pull yixuanxu-ai/conv-blocks
 ```
 
 ```python
 import vanilla
 import vanilla.nn as nn
-import vanilla.scoop as scoop
+import vanilla.blocks as blocks
 
 
 class Detector(nn.Model):
     def __init__(self):
         super().__init__(name="shapes", input=[3, 128, 128])
         self.backbone = nn.Sequential(
-            scoop.ConvBlock(3, 16, stride=2),
-            scoop.ConvBlock(16, 32, stride=2),
-            scoop.CSPBlock(32, 32, n=1),
-            scoop.ConvBlock(32, 64, stride=2),
-            scoop.SPPF(64, 64),
+            blocks.ConvBlock(3, 16, stride=2),
+            blocks.ConvBlock(16, 32, stride=2),
+            blocks.CSPBlock(32, 32, n=1),
+            blocks.ConvBlock(32, 64, stride=2),
+            blocks.SPPF(64, 64),
         )
         self.head = nn.DetectionHead(in_ch=64)
 

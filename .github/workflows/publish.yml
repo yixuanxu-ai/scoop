@@ -1,11 +1,11 @@
-# Publishes an upload: `scoop upload` opens an issue titled "publish <user>/<package>@<version>".
+# Publishes an upload: `blocks upload` opens an issue titled "publish <user>/<package>@<version>".
 # All checks are in registry/publish.py. Nothing from the issue is put into a shell command, and a package's code is never run.
 name: publish
 on:
   issues:
     types: [opened]
 permissions:
-  contents: write     # the registry branch
+  contents: write     # the registry branch and the package's release
   issues: write       # the answer
   actions: write      # rebuild the site
 jobs:
@@ -23,4 +23,4 @@ jobs:
       - run: python registry/publish.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          SCOOP_DATA: data
+          BLOCKS_DATA: data

@@ -1,9 +1,9 @@
-# The registry's website, from main's site/ and the registry branch's packages: https://yixuanxu-ai.github.io/scoop/
+# The registry's website, from main's site/ and the registry branch's packages: https://yixuanxu-ai.github.io/blocks/
 name: site
 on:
   push:
     branches: [main]
-    paths: ["site/**", "registry/sop.py", ".github/workflows/site.yml"]
+    paths: ["site/**", "registry/blk.py", ".github/workflows/site.yml"]
   workflow_dispatch:          # after every publish
 permissions:
   contents: read
@@ -21,6 +21,8 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install -q markdown nh3
       - run: python site/build.py --data _data --out _site
+        env:
+          GITHUB_TOKEN: ${{ github.token }}     # the publishers' public GitHub profiles: name, bio, avatar
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
   deploy:

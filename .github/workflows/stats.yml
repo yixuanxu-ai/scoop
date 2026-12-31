@@ -1,0 +1,25 @@
+# Once a day: the download counts of every package (from its GitHub release), then a rebuild of the site, so its lists, the blocks
+# of the day and the publishers' GitHub profiles stay current. See registry/stats.py.
+name: stats
+on:
+  schedule:
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write     # the registry branch
+  actions: write      # rebuild the site
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { ref: registry, path: data, fetch-depth: 1 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python registry/stats.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BLOCKS_DATA: data
