@@ -151,8 +151,8 @@ def count(n):
 def stars(avg, cls="stars"):
     """Five stars, filled to the average (by a clipped overlay, so 4.3 shows as 4.3)."""
     pct = max(0.0, min(5.0, avg)) / 5 * 100
-    return (f'<span class="{cls}" role="img" aria-label="{avg:.1f} out of 5 stars"><span class="s-bg">★★★★★</span>'
-            f'<span class="s-fg" style="width:{pct:.0f}%">★★★★★</span></span>')
+    return (f'<span class="{cls}" role="img" aria-label="{avg:.1f} out of 5 stars">'
+            f'<span class="s-fg" style="width:{pct:.0f}%"></span></span>')
 
 
 def logo(r, root, size=56):
@@ -330,7 +330,7 @@ layer = blocks.{use["signature"].split("(")[0]}(...)"""
   <h2>Ratings and reviews</h2>
   <div class="rgrid">
     <div class="rsum">
-      <p class="big">{f'{row["rating"]:.1f}' if row["ratings"] else '–'}</p>
+      <p class="avg">{f'{row["rating"]:.1f}' if row["ratings"] else '–'}</p>
       {stars(row["rating"], "stars big")}
       <p class="n">{row["ratings"]} rating{'s' if row["ratings"] != 1 else ''}</p>
       <div class="bars">{bars}</div>

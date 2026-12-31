@@ -57,7 +57,7 @@
   function count(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e4 ? (n / 1e3).toFixed(1) + "k" : n.toLocaleString("en-US"); }
   function stars(avg) {
     var pct = Math.round(Math.max(0, Math.min(5, avg)) / 5 * 100);
-    return '<span class="stars" role="img" aria-label="' + avg.toFixed(1) + ' out of 5 stars"><span class="s-bg">★★★★★</span><span class="s-fg" style="width:' + pct + '%">★★★★★</span></span>';
+    return '<span class="stars" role="img" aria-label="' + avg.toFixed(1) + ' out of 5 stars"><span class="s-fg" style="width:' + pct + '%"></span></span>';
   }
   function card(r) {       // the same card as site/build.py's
     var logo = r.logo ? '<img class="logo" src="' + root + esc(r.logo) + '" alt="" width="56" height="56" loading="lazy">'
